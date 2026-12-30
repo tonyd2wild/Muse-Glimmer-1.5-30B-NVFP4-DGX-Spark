@@ -99,6 +99,8 @@ if [ "$ENGINE" = "vllm" ]; then
     [ -f "$HERE/overlay/vllm/prompt_logprob.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/prompt_logprob.py:$VLLM_PY/v1/worker/gpu/sample/prompt_logprob.py:ro")
     [ -f "$HERE/overlay/vllm/kv_cache_planning.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/kv_cache_planning.py:$VLLM_PY/v1/core/kv_cache_planning.py:ro")
     [ -f "$HERE/overlay/vllm/adaptive_verification.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/adaptive_verification.py:$VLLM_PY/v1/worker/gpu/spec_decode/adaptive_verification.py:ro")
+    [ -f "$HERE/overlay/vllm/structured_output_init.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/structured_output_init.py:$VLLM_PY/v1/structured_output/__init__.py:ro")
+    [ -f "$HERE/overlay/vllm/muse_reasoning_parser.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/muse_reasoning_parser.py:$VLLM_PY/reasoning/muse_reasoning_parser.py:ro")
   fi
   SPEC_ARGS=()
   if [ "$SPEC" = "1" ]; then

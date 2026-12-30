@@ -1,0 +1,56 @@
+--- a/muse_reasoning_parser.py
++++ b/muse_reasoning_parser.py
+@@ -173,6 +173,18 @@
+         request.skip_special_tokens = False
+         return request
+ 
++    def count_reasoning_tokens(self, token_ids: Sequence[int]) -> int:
++        if not token_ids:
++            return 0
++        try:
++            text = self.model_tokenizer.decode(token_ids)
++            reasoning, _ = self.extract_reasoning(text, None)
++            if not reasoning:
++                return 0
++            return len(self.model_tokenizer.encode(reasoning, add_special_tokens=False))
++        except Exception:
++            return 0
++
+     def is_reasoning_end(self, input_ids: Sequence[int]) -> bool:
+         """Whether the model has left reasoning and opened a TOOL channel.
+         A `to=user` answer is NOT a reason to leave the reasoning phase -- this
+@@ -182,6 +194,10 @@
+         check, so an `<atem:invoke>` the model merely echoes inside its CoT
+         never flips the phase.
+         """
++        if getattr(self, "_for_structured_output", False):
++            prompt_len = getattr(self, "_structured_prompt_len", 0)
++            if len(input_ids) <= prompt_len:
++                return False
+         try:
+             text = self.model_tokenizer.decode(input_ids)
+         except Exception:
+@@ -192,6 +208,23 @@
+     def is_reasoning_end_streaming(
+         self, input_ids: Sequence[int], delta_ids: Iterable[int]
+     ) -> bool:
++        if getattr(self, "_for_structured_output", False):
++            sfx = getattr(self, "_user_channel_suffix_ids", None)
++            if sfx is None:
++                sfx = tuple(
++                    self.model_tokenizer.encode(
++                        "to=user<|message|>", add_special_tokens=False
++                    )[-2:]
++                )
++                self._user_channel_suffix_ids = sfx
++            prompt_len = getattr(self, "_structured_prompt_len", 0)
++            if (
++                len(input_ids) >= prompt_len + len(sfx)
++                and input_ids[-1] == sfx[-1]
++                and input_ids[-2] == sfx[-2]
++            ):
++                return True
++            return False
+         return self.is_reasoning_end(list(input_ids))
+ 
+     def extract_content_ids(self, input_ids: list[int]) -> list[int]:
